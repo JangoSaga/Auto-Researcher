@@ -5,10 +5,15 @@ description = "A production-grade multi-agent autonomous research system, built 
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
-    # Typed settings + .env loading. This is the ONLY runtime dep in Phase 0;
-    # provider SDKs (groq, ollama, ddgs, ...) arrive in the phase that needs them,
-    # so the dependency graph stays legible as the project grows.
+    # Typed settings + .env loading (Phase 0).
     "pydantic-settings>=2.5",
+    # OpenAI SDK as a common transport for all OpenAI-compatible chat endpoints
+    # (Groq, Ollama, Google AI Studio). One client, swap base_url + key + model.
+    "openai>=3.1.0",
+    # DuckDuckGo search for the web_search tool — no API key, truly $0 (Phase 1).
+    "ddgs>=9.15.0",
+    # New runtime deps are added by the phase that introduces them, so the
+    # dependency graph stays legible as the project grows.
 ]
 
 [dependency-groups]

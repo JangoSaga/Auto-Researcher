@@ -33,7 +33,9 @@ class Settings(BaseSettings):
 
     # --- Groq (primary) ------------------------------------------------------
     groq_api_key: str | None = None
-    groq_model: str = "llama-3.3-70b-versatile"
+    # Groq rotates its catalog; gpt-oss-120b is a capable tool-calling default
+    # as of 2026. Override via GROQ_MODEL. gpt-oss-20b is a faster alternative.
+    groq_model: str = "openai/gpt-oss-120b"
 
     # --- Ollama (local fallback) ---------------------------------------------
     ollama_host: str = "http://localhost:11434"

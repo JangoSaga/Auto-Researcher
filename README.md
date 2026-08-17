@@ -54,7 +54,7 @@ one concept and ships real, working code.
 |--------------------|---------------------------------------------------------------|
 | Language           | Python 3.12                                                   |
 | Dependency mgmt    | uv (lockfile-backed, reproducible)                           |
-| Primary model      | Groq free tier — Llama 3.3 70B (fast, reliable tool-calling) |
+| Primary model      | Groq free tier — `openai/gpt-oss-120b` (tool-calling; catalog rotates) |
 | Fallback models    | Ollama (local, offline) · Google AI Studio Gemini Flash      |
 | Model abstraction  | Thin provider interface — switch via one env var (Phase 1)   |
 | Web search         | DuckDuckGo via `ddgs` (no API key)                           |
@@ -126,13 +126,46 @@ Auto Researcher/
 ├── src/autoresearcher/
 │   ├── __init__.py
 │   ├── config.py           # typed settings, .env loading
-│   └── cli.py              # entrypoint (agent loop lands in Phase 1)
+│   ├── cli.py              # entrypoint: runs the ReAct agent
+│   ├── llm/                # provider-agnostic model layer (Phase 1)
+│   │   ├── base.py         #   LLMProvider interface + normalized types
+│   │   ├── openai_compat.py#   shared impl for OpenAI-compatible endpoints
+│   │   ├── groq_provider.py, ollama_provider.py, google_provider.py
+│   │   ├── mock_provider.py#   scripted, for deterministic tests
+│   │   └── factory.py      #   get_provider() — the one-line switch
+│   ├── tools/              # the agent's hands (Phase 1)
+│   │   ├── base.py         #   Tool + ToolRegistry + JSON schema
+│   │   └── web_search.py, calculator.py, datetime_tool.py
+│   └── agent/
+│       └── react.py        # the hand-rolled ReAct loop (Phase 1)
 └── tests/
-    └── test_smoke.py       # scaffold tripwires for CI
+    ├── test_smoke.py       # scaffold tripwires
+    ├── test_tools.py       # deterministic tool logic
+    └── test_agent.py       # ReAct loop via the mock provider
 ```
 
-New modules (`llm/`, `tools/`, `memory/`, `rag/`, `agents/`, `evals/`, `api/`) are
-added by the phase that introduces them, so the tree mirrors the course.
+New modules (`memory/`, `rag/`, `agents/`, `evals/`, `api/`) are added by the
+phase that introduces them, so the tree mirrors the course.
+
+## Try it
+
+```bash
+uv run autoresearcher "What day is it today, and what is 2^20?"
+uv run autoresearcher "Who founded SpaceX and in what year? How old is the company today?"
+uv run autoresearcher --provider ollama "Summarize what an LLM is."   # local fallback
+uv run autoresearcher --quiet "..."     # hide the step-by-step trace
+```
+
+## Troubleshooting
+
+- **`model ... does not exist`** — Groq rotates its catalog. List models your key
+  can access, then set `GROQ_MODEL` in `.env`:
+  ```bash
+  uv run python -c "import os;from openai import OpenAI;c=OpenAI(base_url='https://api.groq.com/openai/v1',api_key=os.environ['GROQ_API_KEY']);[print(m.id) for m in c.models.list().data]"
+  ```
+- **Ollama tool calls are unreliable** — tiny models (1–2B) call tools poorly.
+  Pull a tool-capable model for the fallback path: `ollama pull qwen2.5:7b`, then
+  set `OLLAMA_MODEL=qwen2.5:7b`.
 
 ---
 
@@ -163,7 +196,7 @@ uv run pytest               # tests
 ## Course Progress
 
 - [x] **Phase 0** — Project setup & problem framing
-- [ ] **Phase 1** — Single tool-using agent (ReAct loop)
+- [x] **Phase 1** — Single tool-using agent (ReAct loop)
 - [ ] **Phase 2** — Memory & state management
 - [ ] **Phase 3** — Retrieval-augmented generation (RAG)
 - [ ] **Phase 4** — Planning & task decomposition
