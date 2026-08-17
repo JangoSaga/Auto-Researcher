@@ -1,0 +1,9 @@
+# Normalize line endings to LF in the repo, regardless of contributor OS.
+# Prevents noisy CRLF/LF churn and keeps Docker/CI (Linux) builds byte-identical.
+* text=auto eol=lf
+
+# Binary / generated artifacts: never touch.
+*.png binary
+*.jpg binary
+*.gif binary
+*.sqlite3 binary
