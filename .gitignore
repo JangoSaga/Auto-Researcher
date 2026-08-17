@@ -1,0 +1,39 @@
+# --- Secrets: never commit real credentials ---
+.env
+.env.*
+!.env.example
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# --- uv / virtualenv ---
+.venv/
+venv/
+
+# --- Test & tooling caches ---
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+
+# --- Data & artifacts (added in later phases) ---
+# Vector indexes, cached model responses, and long-term memory stores are
+# machine-local build artifacts, not source. They must never enter git.
+data/
+.chroma/
+chroma/
+*.sqlite3
+memory_store/
+.cache/
+
+# --- Editor / OS noise ---
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
